@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -8,130 +9,253 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:#090611;
-  color:white;
-  font-family:Arial,sans-serif;
+ background:#080512;color:white;
+ font-family:Arial,sans-serif;
 }
 header{
-  padding:22px 7%;
-  background:#130b22;
-  border-bottom:1px solid #8b35ff;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+ background:#130b24;
+ border-bottom:1px solid #a855f7;
+ padding:18px 6%;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px;
 }
-.logo{
-  font-size:23px;
-  font-weight:bold;
-  color:#c58aff;
-  text-shadow:0 0 15px #a020f0;
-}
-nav a{
-  color:white;
-  text-decoration:none;
-  margin-left:15px;
-}
+.logo{font-size:23px;font-weight:bold;color:#d8a4ff}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#d8a4ff}
 .hero{
-  text-align:center;
-  padding:75px 15px;
-  background:radial-gradient(circle,#35105d,#090611 70%);
+ text-align:center;padding:75px 15px;
+ background:radial-gradient(ellipse at center,#492078,#130b24 55%,#080512);
 }
-.hero h1{
-  font-size:38px;
-  color:#d9a5ff;
-  text-shadow:0 0 20px #a020f0;
-}
-.hero p{margin:18px 0;color:#c5b4d8}
+.hero h1{font-size:35px;color:#e3b5ff;text-shadow:0 0 18px #a855f7}
+.hero p{margin:15px 0;color:#ddd}
 .btn{
-  background:linear-gradient(90deg,#7b20dc,#bd48ff);
-  color:white;
-  padding:13px 25px;
-  border:0;
-  border-radius:10px;
-  font-weight:bold;
-  cursor:pointer;
+ border:0;border-radius:9px;padding:12px 20px;
+ background:linear-gradient(90deg,#7925c7,#bd55ff);
+ color:white;font-weight:bold;cursor:pointer;
 }
-section{padding:35px 7%}
-h2{color:#d9a5ff;margin-bottom:22px}
-.products{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:18px;
+.btn:hover{opacity:.85}
+section{padding:35px 6%}
+.heading{text-align:center;color:#d8a4ff;margin-bottom:25px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:18px;
 }
 .card{
-  background:#171020;
-  border:1px solid #7130a8;
-  border-radius:15px;
-  padding:22px;
-  text-align:center;
-  box-shadow:0 0 12px #6515a033;
+ background:#171027;border:1px solid #7133a1;
+ border-radius:14px;padding:22px;text-align:center;
+ box-shadow:0 0 12px #5d238a33;
 }
-.card h3{margin:12px 0;color:#e1b9ff}
-.price{color:#ff77df;font-size:21px;margin:15px}
-.icon{font-size:45px}
+.card .icon{font-size:38px;margin-bottom:12px}
+.card h3{color:#e0b4ff;margin-bottom:10px}
+.card p{color:#bbb;margin:10px 0}
+.price{color:#ffcf65;font-weight:bold;margin:15px}
+.panel{
+ background:#171027;border:1px solid #7133a1;
+ border-radius:14px;padding:22px;margin:15px 0;
+}
+input,select{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #7133a1;border-radius:8px;
+ background:#0d0917;color:white;
+}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #443052;text-align:left}
 footer{
-  text-align:center;
-  padding:25px;
-  color:#a99ab8;
-  border-top:1px solid #7130a8;
+ text-align:center;padding:28px;background:#130b24;
+ color:#aaa;margin-top:30px;
 }
-@media(max-width:600px){
-  .hero h1{font-size:29px}
-  nav a{margin-left:7px;font-size:12px}
-}
+#admin{display:none}
+.note{font-size:12px;color:#aaa;line-height:1.6;margin-top:12px}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">⚡ VŨ HIẾU STORE</div>
-  <nav>
-    <a href="#home">Trang chủ</a>
-    <a href="#shop">Sản phẩm</a>
-  </nav>
+ <div class="logo">⚡ VŨ HIẾU STORE</div>
+ <nav>
+  <a href="#home">Trang chủ</a>
+  <a href="#products">Sản phẩm</a>
+  <a href="#topup">Nạp tiền</a>
+  <a href="#history">Lịch sử</a>
+  <a href="#ranking">TOP NẠP</a>
+  <a href="#admin">Admin</a>
+ </nav>
 </header>
 
 <div class="hero" id="home">
-  <h1>VŨ HIẾU STORE</h1>
-  <p>⚡ Thế giới KEY & GAMING - Uy tín - Tự động ⚡</p>
-  <a href="#shop">
-    <button class="btn">KHÁM PHÁ NGAY</button>
-  </a>
+ <h1>VŨ HIẾU STORE</h1>
+ <p>THẾ GIỚI KEY & DỊCH VỤ GAME</p>
+ <p>Uy tín • Nhanh chóng • Chuyên nghiệp</p>
+ <a href="#products"><button class="btn">KHÁM PHÁ NGAY</button></a>
 </div>
 
-<section id="shop">
-  <h2>🔥 SẢN PHẨM NỔI BẬT</h2>
-  <div class="products">
-    <div class="card">
-      <div class="icon">🔑</div>
-      <h3>KEY PREMIUM</h3>
-      <p>KEY cao cấp</p>
-      <div class="price">Liên hệ</div>
-      <button class="btn">Xem sản phẩm</button>
-    </div>
-
-    <div class="card">
-      <div class="icon">🎮</div>
-      <h3>GAMING</h3>
-      <p>Sản phẩm game</p>
-      <div class="price">Liên hệ</div>
-      <button class="btn">Xem sản phẩm</button>
-    </div>
-
-    <div class="card">
-      <div class="icon">⚡</div>
-      <h3>DỊCH VỤ</h3>
-      <p>Dịch vụ trực tuyến</p>
-      <div class="price">Liên hệ</div>
-      <button class="btn">Xem sản phẩm</button>
-    </div>
+<section id="products">
+ <h2 class="heading">⚡ DANH MỤC SẢN PHẨM</h2>
+ <div class="grid" id="productList">
+  <div class="card">
+   <div class="icon">🔥</div>
+   <h3>KEY VIP</h3>
+   <p>Key sản phẩm VIP</p>
+   <div class="price">50.000đ</div>
+   <button class="btn" onclick="buy('KEY VIP',50000)">MUA NGAY</button>
   </div>
+  <div class="card">
+   <div class="icon">🎮</div>
+   <h3>GAMING</h3>
+   <p>Sản phẩm game</p>
+   <div class="price">100.000đ</div>
+   <button class="btn" onclick="buy('GAMING',100000)">MUA NGAY</button>
+  </div>
+  <div class="card">
+   <div class="icon">⚡</div>
+   <h3>DỊCH VỤ</h3>
+   <p>Dịch vụ trực tuyến</p>
+   <div class="price">Liên hệ</div>
+   <button class="btn" onclick="alert('Vui lòng liên hệ quản trị viên')">LIÊN HỆ</button>
+  </div>
+ </div>
+</section>
+
+<section id="topup">
+ <h2 class="heading">💎 NẠP TIỀN TÀI KHOẢN</h2>
+ <div class="panel">
+  <p>Số dư: <b id="balance">0đ</b></p>
+  <input id="username" placeholder="Tên tài khoản">
+  <input id="amount" type="number" placeholder="Số tiền muốn nạp">
+  <button class="btn" onclick="topup()">TẠO YÊU CẦU NẠP</button>
+  <p class="note">Bản thử nghiệm chưa xác nhận chuyển khoản. Không nạp tiền thật vào hệ thống này.</p>
+ </div>
+</section>
+
+<section id="history">
+ <h2 class="heading">📜 LỊCH SỬ GIAO DỊCH</h2>
+ <div class="panel">
+  <div id="historyList">Chưa có giao dịch.</div>
+ </div>
+</section>
+
+<section id="ranking">
+ <h2 class="heading">🏆 TOP NẠP</h2>
+ <div class="panel">
+  <table>
+   <thead><tr><th>Hạng</th><th>Tài khoản</th><th>Tổng nạp</th></tr></thead>
+   <tbody id="rankingList">
+    <tr><td>🥇 1</td><td>Hiếu</td><td>0đ</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section id="admin">
+ <h2 class="heading">🔐 QUẢN TRỊ VŨ HIẾU STORE</h2>
+ <div class="panel" id="login">
+  <input id="password" type="password" placeholder="Mật khẩu quản trị">
+  <button class="btn" onclick="adminLogin()">ĐĂNG NHẬP</button>
+  <p class="note">Mật khẩu demo: admin123. Cần chuyển xác thực sang máy chủ trước khi sử dụng thật.</p>
+ </div>
+ <div class="panel" id="adminPanel" style="display:none">
+  <h3>THỐNG KÊ</h3>
+  <p>Tổng đơn thử nghiệm: <b id="orders">0</b></p>
+  <p>Doanh thu thử nghiệm: <b id="revenue">0đ</b></p>
+  <hr style="margin:18px 0;border-color:#7133a1">
+  <h3>THÊM SẢN PHẨM</h3>
+  <input id="newName" placeholder="Tên sản phẩm">
+  <input id="newPrice" type="number" placeholder="Giá sản phẩm">
+  <button class="btn" onclick="addProduct()">THÊM SẢN PHẨM</button>
+  <p class="note">Dữ liệu bản demo lưu trên trình duyệt hiện tại.</p>
+ </div>
 </section>
 
 <footer>
-  © 2026 VŨ HIẾU STORE
-  <p>Designed with passion ⚡</p>
+ <h3>⚡ VŨ HIẾU STORE ⚡</h3>
+ <p>© 2026 VŨ HIẾU STORE</p>
+ <p>Designed with passion 💜</p>
 </footer>
 
+<script>
+let balance=Number(localStorage.getItem('balance')||0);
+let orders=JSON.parse(localStorage.getItem('orders')||'[]');
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let revenue=Number(localStorage.getItem('revenue')||0);
+
+function money(n){
+ return Number(n).toLocaleString('vi-VN')+'đ';
+}
+function save(){
+ localStorage.setItem('balance',balance);
+ localStorage.setItem('orders',JSON.stringify(orders));
+ localStorage.setItem('products',JSON.stringify(products));
+ localStorage.setItem('revenue',revenue);
+ render();
+}
+function render(){
+ document.getElementById('balance').textContent=money(balance);
+ document.getElementById('orders').textContent=orders.length;
+ document.getElementById('revenue').textContent=money(revenue);
+ document.getElementById('historyList').innerHTML=
+ orders.length?orders.slice().reverse().map(o=>
+ '<p style="padding:10px;border-bottom:1px solid #443052">'+
+ o.name+' — '+money(o.amount)+' — '+o.status+'</p>'
+ ).join(''):'Chưa có giao dịch.';
+}
+function topup(){
+ let user=document.getElementById('username').value.trim();
+ let amount=Number(document.getElementById('amount').value);
+ if(!user||!Number.isFinite(amount)||amount<10000){
+  alert('Nhập tài khoản và số tiền hợp lệ (tối thiểu 10.000đ).');return;
+ }
+ orders.push({name:'Nạp tiền - '+user,amount,status:'Chờ xác nhận'});
+ save();
+ alert('Đã tạo yêu cầu thử nghiệm. Chưa cộng tiền vào số dư.');
+}
+function buy(name,price){
+ if(balance<price){
+  alert('Số dư chưa đủ. Vui lòng nạp tiền.');return;
+ }
+ if(!confirm('Xác nhận mua '+name+' với giá '+money(price)+'?'))return;
+ balance-=price;
+ revenue+=price;
+ orders.push({name:name,amount:price,status:'Đơn thử nghiệm'});
+ save();
+ alert('Đã tạo đơn thử nghiệm. Chưa giao KEY thật.');
+}
+function adminLogin(){
+ if(document.getElementById('password').value==='admin123'){
+  document.getElementById('login').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+ }else alert('Sai mật khẩu!');
+}
+function addProduct(){
+ let name=document.getElementById('newName').value.trim();
+ let price=Number(document.getElementById('newPrice').value);
+ if(!name||!Number.isFinite(price)||price<=0){
+  alert('Nhập tên và giá hợp lệ.');return;
+ }
+ products.push({name,price});
+ localStorage.setItem('products',JSON.stringify(products));
+ showProducts();
+ alert('Đã thêm sản phẩm thử nghiệm!');
+}
+function showProducts(){
+ let html=products.map((p,i)=>`
+ <div class="card">
+ <div class="icon">✨</div><h3>${escapeHTML(p.name)}</h3>
+ <div class="price">${money(p.price)}</div>
+ <button class="btn" onclick="buyProduct(${i})">MUA NGAY</button>
+ </div>`).join('');
+ document.getElementById('productList').innerHTML+=html;
+}
+function buyProduct(i){
+ let p=products[i];
+ if(p)buy(p.name,p.price);
+}
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+showProducts();
+</script>
 </body>
 </html>
+
