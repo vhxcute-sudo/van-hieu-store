@@ -191,6 +191,38 @@ button {
 button:hover {
     transform: translateY(-3px);
     box-shadow: 0 0 18px #a020f0;
+}/* HIỆU ỨNG NEON VŨ HIẾU STORE */
+.hero {
+    animation: neonPulse 2.5s ease-in-out infinite alternate;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes neonPulse {
+    from {
+        box-shadow: 0 0 8px #8a2be2,
+                    0 0 16px #a020f0;
+    }
+    to {
+        box-shadow: 0 0 18px #c000ff,
+                    0 0 35px #8a2be2,
+                    0 0 50px #6a00ff;
+    }
+}
+
+.hero h1 {
+    animation: textGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+    from {
+        text-shadow: 0 0 5px #a020f0;
+    }
+    to {
+        text-shadow: 0 0 12px #fff,
+                     0 0 25px #c000ff,
+                     0 0 40px #8a2be2;
+    }
 }
 </style>
 </head>
