@@ -65,7 +65,7 @@ footer{
  text-align:center;padding:28px;background:#130b24;
  color:#aaa;margin-top:30px;
 }
-#admin{display:block !important}
+#admin{display:none}
 .note{font-size:12px;color:#aaa;line-height:1.6;margin-top:12px}
 /* VU HIEU STORE - PURPLE NEON */
 body {
@@ -236,7 +236,8 @@ button:hover {
   <a href="#topup">Nạp tiền</a>
   <a href="#history">Lịch sử</a>
   <a href="#ranking">TOP NẠP</a>
-  <a href="#admin">Admin</a>
+  <a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Hỗ trợ</a>
+<a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Liên hệ</a>
  </nav>
 </header>
 
@@ -341,7 +342,13 @@ style="width:100%;margin-top:12px;">
  <p>👑 Quản trị bởi Admin Vũ Hiếu</p>
 </footer>
 
-<script>
+<script>function toggleAdminAccess(){
+  const admin = document.getElementById('admin');
+  if(!admin) return;
+  admin.style.display = location.hash === '#admin' ? 'block' : 'none';
+}
+toggleAdminAccess();
+window.addEventListener('hashchange', toggleAdminAccess);
  function changeMusic() {
     const url = document.getElementById('musicUrl').value.trim();
 
