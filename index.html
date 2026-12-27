@@ -423,8 +423,10 @@ function changeBackground() {
     }
     localStorage.setItem('storeBackground', url);
     document.body.style.backgroundImage = `url("${url}")`;
-    document.body.style.backgroundSize = 'cover';
-    document.body.style.backgroundAttachment = 'fixed';
+    document.body.style.backgroundSize = '100% auto';
+document.body.style.backgroundPosition = 'top center';
+document.body.style.backgroundRepeat = 'repeat-y';
+document.body.style.backgroundAttachment = 'scroll';
     alert('Đã lưu hình nền!');
 }
 
@@ -433,9 +435,10 @@ window.addEventListener('load', function() {
     const bg = localStorage.getItem('storeBackground');
 
     if (bg) {
-        document.body.style.backgroundImage = `url("${bg}")`;
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundAttachment = 'fixed';
+        document.body.style.backgroundSize = '100% auto';
+document.body.style.backgroundPosition = 'top center';
+document.body.style.backgroundRepeat = 'repeat-y';
+document.body.style.backgroundAttachment = 'scroll';
     }
 
 if (music) {
