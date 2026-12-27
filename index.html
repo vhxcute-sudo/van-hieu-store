@@ -326,6 +326,9 @@ button:hover {
 <label>Nhạc nền (đường dẫn MP3)</label>
 <input id="musicUrl" placeholder="Dán link nhạc MP3">
 <button class="btn" onclick="changeMusic()">LƯU NHẠC</button>
+  <audio id="storeAudio" controls loop
+style="width:100%;margin-top:12px;">
+</audio>
 <label>Ảnh nền website</label>
 <input id="bgUrl" placeholder="Dán link ảnh nền">
 <button class="btn" onclick="changeBackground()">LƯU HÌNH NỀN</button>
@@ -341,21 +344,25 @@ button:hover {
 <script>
  function changeMusic() {
     const url = document.getElementById('musicUrl').value.trim();
+
     if (!url) {
         alert('Vui lòng nhập link nhạc!');
         return;
     }
-    localStorage.setItem('storeMusic', url);
-    let audio = document.getElementById('storeAudio');
-    if (!audio) {
-        audio = document.createElement('audio');
-        audio.id = 'storeAudio';
-        audio.loop = true;
-        document.body.appendChild(audio);
-    }
+
+    const audio = document.getElementById('storeAudio');
+
     audio.src = url;
-    audio.play();
-    alert('Đã lưu nhạc nền!');
+    audio.loop = true;
+    audio.controls = true;
+
+    localStorage.setItem('storeMusic', url);
+
+    audio.load();
+
+    audio.play().catch(() => {
+        alert('Đã lưu nhạc! Hãy bấm Play để phát.');
+    });
 }
 
 function changeBackground() {
@@ -381,13 +388,21 @@ window.addEventListener('load', function() {
         document.body.style.backgroundAttachment = 'fixed';
     }
 
-    if (music) {
-        let audio = document.createElement('audio');
-        audio.id = 'storeAudio';
-        audio.src = music;
-        audio.loop = true;
+if (music) {
+    const audio = document.getElementById('storeAudio')
+        || document.createElement('audio');
+
+    audio.id = 'storeAudio';
+    audio.src = music;
+    audio.loop = true;
+    audio.controls = true;
+
+    if (!audio.parentNode) {
         document.body.appendChild(audio);
     }
+
+    audio.load();
+}
 });
  </script>
 let balance=Number(localStorage.getItem('balance')||0);
