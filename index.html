@@ -242,6 +242,8 @@ button:hover {
 </header>
 
 <div class="hero" id="home">
+ <button class="btn" onclick="playStoreMusic()">🎵 BẬT NHẠC</button>
+<audio id="publicMusic" src="https://vhxcute-sudo.github.io/van-hieu-store/nu_cuoi_xuan.mp3" loop></audio>
  <h1>VŨ HIẾU STORE</h1>
  <p>THẾ GIỚI KEY & DỊCH VỤ GAME</p>
  <p>Uy tín • Nhanh chóng • Chuyên nghiệp</p>
@@ -492,6 +494,15 @@ function escapeHTML(s){
 }
 render();
 showProducts();
+ render();
+showProducts();
+
+function playStoreMusic(){
+  const audio = document.getElementById('publicMusic');
+  audio.play().catch(() => {
+    alert('Không phát được nhạc, hãy thử lại nhé!');
+  });
+}
 </script>
 </body>
 </html>
