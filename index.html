@@ -503,6 +503,9 @@ function playStoreMusic(){
     alert('Không phát được nhạc, hãy thử lại nhé!');
   });
 }
+ if (window.location.hash === '#admin') {
+  document.getElementById('admin').style.display = 'block';
+}
 </script>
 </body>
 </html>
