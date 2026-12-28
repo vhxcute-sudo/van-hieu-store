@@ -329,8 +329,8 @@ background-attachment: scroll !important;
  <div class="panel" id="parentAppDetail" style="display:none">
   <h3 id="parentAppDetailTitle"></h3>
   <p id="parentAppDetailDesc" style="margin-top:10px;color:#ddd"></p>
-  <p class="note">Các ứng dụng con sẽ được thêm trong bước tiếp theo.</p>
-  <button class="btn" onclick="closeParentApp()">QUAY LẠI</button>
+  <div class="grid" id="parentAppChildList" style="margin-top:18px"></div>
+  <button class="btn" onclick="closeParentApp()" style="margin-top:16px">QUAY LẠI</button>
  </div>
 </section>
 
@@ -413,9 +413,11 @@ background-attachment: scroll !important;
   <input id="appParentName" placeholder="Tên app cha (ví dụ: FREE FIRE)">
   <input id="appParentIcon" placeholder="Biểu tượng (ví dụ: 🔥)">
   <input id="appParentDesc" placeholder="Mô tả app cha">
+  <label>Ảnh đại diện App cha</label>
+  <input id="appParentImage" type="file" accept="image/*">
   <button class="btn" onclick="addParentApp()">THÊM APP CHA</button>
   <div id="adminParentAppList" style="margin-top:15px"></div>
-  <p class="note">App cha sẽ hiển thị ở mục ỨNG DỤNG trên trang chủ. App con sẽ được thêm sau.</p>
+  <p class="note">Có thể thêm nhiều App con bên trong từng App cha. Ảnh được lưu trên trình duyệt hiện tại.</p>
   <hr style="margin:18px 0;border-color:#7133a1">
 <h3>🎵 TÙY CHỈNH GIAO DIỆN</h3>
 <label>Nhạc nền (đường dẫn MP3)</label>
@@ -524,61 +526,121 @@ function save(){
  localStorage.setItem('revenue',revenue);
  render();
 }
-function addParentApp(){
+function imageFileToDataURL(file){
+ return new Promise((resolve,reject)=>{
+  if(!file){resolve('');return;}
+  if(!file.type.startsWith('image/')){reject(new Error('Vui lòng chọn tệp ảnh.'));return;}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Không đọc được ảnh.'));
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error('Ảnh không hợp lệ.'));
+   img.onload=()=>{
+    const max=700, scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));
+    canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',0.76));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function saveParentApps(){
+ try{localStorage.setItem('parentApps',JSON.stringify(parentApps));return true;}
+ catch(e){alert('Bộ nhớ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn rồi thử lại.');return false;}
+}
+async function addParentApp(){
  const name=document.getElementById('appParentName').value.trim();
  const icon=document.getElementById('appParentIcon').value.trim()||'📱';
  const description=document.getElementById('appParentDesc').value.trim();
+ const imageFile=document.getElementById('appParentImage').files[0];
  if(!name){alert('Vui lòng nhập tên app cha.');return;}
- if(parentApps.some(app=>app.name.toLowerCase()===name.toLowerCase())){
-  alert('App cha này đã tồn tại.');return;
- }
- parentApps.push({id:Date.now().toString(),name,icon,description});
- localStorage.setItem('parentApps',JSON.stringify(parentApps));
- document.getElementById('appParentName').value='';
- document.getElementById('appParentIcon').value='';
- document.getElementById('appParentDesc').value='';
- showParentApps();
- alert('Đã thêm app cha!');
+ if(parentApps.some(app=>app.name.toLowerCase()===name.toLowerCase())){alert('App cha này đã tồn tại.');return;}
+ try{
+  const image=await imageFileToDataURL(imageFile);
+  parentApps.push({id:Date.now().toString(),name,icon,description,image,children:[]});
+  if(!saveParentApps())return;
+  document.getElementById('appParentName').value='';
+  document.getElementById('appParentIcon').value='';
+  document.getElementById('appParentDesc').value='';
+  document.getElementById('appParentImage').value='';
+  showParentApps();alert('Đã thêm App cha!');
+ }catch(e){alert(e.message||'Không thể thêm ảnh.');}
 }
-
 function showParentApps(){
  const publicList=document.getElementById('parentAppList');
  const adminList=document.getElementById('adminParentAppList');
  if(!publicList||!adminList)return;
  publicList.innerHTML=parentApps.length?parentApps.map(app=>`
   <div class="card">
-   <div class="icon">${escapeHTML(app.icon||'📱')}</div>
-   <h3>${escapeHTML(app.name)}</h3>
-   <p>${escapeHTML(app.description||'')}</p>
+   ${app.image?`<img src="${app.image}" alt="${escapeHTML(app.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:12px">`:`<div class="icon">${escapeHTML(app.icon||'📱')}</div>`}
+   <h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description||'')}</p>
    <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM ỨNG DỤNG</button>
   </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
  adminList.innerHTML=parentApps.length?parentApps.map(app=>`
-  <div style="padding:10px;border-bottom:1px solid #443052">
+  <div style="padding:14px;border:1px solid #443052;border-radius:10px;margin:12px 0">
    <b>${escapeHTML(app.icon||'📱')} ${escapeHTML(app.name)}</b>
-   <button class="btn" style="margin-left:8px;padding:7px 12px" onclick="deleteParentApp('${encodeURIComponent(app.id)}')">XÓA</button>
+   ${app.image?`<img src="${app.image}" style="display:block;width:100%;max-width:180px;max-height:110px;object-fit:contain;margin:8px 0;border-radius:8px">`:''}
+   <div style="margin-top:10px">
+    <input id="childName_${encodeURIComponent(app.id)}" placeholder="Tên App con">
+    <input id="childDesc_${encodeURIComponent(app.id)}" placeholder="Mô tả App con">
+    <input id="childUrl_${encodeURIComponent(app.id)}" placeholder="Link App con (không bắt buộc)">
+    <label>Ảnh App con</label><input id="childImage_${encodeURIComponent(app.id)}" type="file" accept="image/*">
+    <button class="btn" onclick="addChildApp('${encodeURIComponent(app.id)}')">THÊM APP CON</button>
+   </div>
+   <div style="margin-top:10px">${(app.children||[]).map(child=>`<div style="padding:8px;border-top:1px solid #443052">
+    <b>${escapeHTML(child.name)}</b>${child.image?`<img src="${child.image}" style="display:block;width:100%;max-width:130px;max-height:85px;object-fit:contain;margin:6px 0">`:''}
+    <button class="btn" style="padding:6px 10px" onclick="deleteChildApp('${encodeURIComponent(app.id)}','${encodeURIComponent(child.id)}')">XÓA APP CON</button>
+   </div>`).join('')||'<p class="note">Chưa có App con.</p>'}</div>
+   <button class="btn" style="margin-top:10px;background:#8b2635" onclick="deleteParentApp('${encodeURIComponent(app.id)}')">XÓA APP CHA</button>
   </div>`).join(''):'<p class="note">Chưa có app cha.</p>';
 }
-
+async function addChildApp(encodedParentId){
+ const parent=parentApps.find(a=>a.id===decodeURIComponent(encodedParentId));if(!parent)return;
+ const key=encodeURIComponent(parent.id);
+ const name=document.getElementById('childName_'+key).value.trim();
+ const description=document.getElementById('childDesc_'+key).value.trim();
+ const url=document.getElementById('childUrl_'+key).value.trim();
+ const file=document.getElementById('childImage_'+key).files[0];
+ if(!name){alert('Nhập tên App con trước nhé.');return;}
+ if(url&&!/^https?:\/\//i.test(url)){alert('Link phải bắt đầu bằng http:// hoặc https://');return;}
+ try{
+  const image=await imageFileToDataURL(file);
+  parent.children=parent.children||[];
+  parent.children.push({id:Date.now().toString(),name,description,url,image});
+  if(!saveParentApps())return;
+  showParentApps();alert('Đã thêm App con!');
+ }catch(e){alert(e.message||'Không thể thêm ảnh.');}
+}
+function deleteChildApp(encodedParentId,encodedChildId){
+ const parent=parentApps.find(a=>a.id===decodeURIComponent(encodedParentId));if(!parent)return;
+ if(!confirm('Xóa App con này?'))return;
+ parent.children=(parent.children||[]).filter(c=>c.id!==decodeURIComponent(encodedChildId));
+ if(saveParentApps())showParentApps();
+}
 function openParentApp(encodedId){
- const app=parentApps.find(item=>item.id===decodeURIComponent(encodedId));
- if(!app)return;
+ const app=parentApps.find(item=>item.id===decodeURIComponent(encodedId));if(!app)return;
  document.getElementById('parentAppDetailTitle').textContent=(app.icon||'📱')+' '+app.name;
  document.getElementById('parentAppDetailDesc').textContent=app.description||'';
+ const children=app.children||[];
+ document.getElementById('parentAppChildList').innerHTML=children.length?children.map(child=>`<div class="card">
+  ${child.image?`<img src="${child.image}" alt="${escapeHTML(child.name)}" style="width:100%;max-height:170px;object-fit:contain;border-radius:10px;margin-bottom:10px">`:`<div class="icon">📲</div>`}
+  <h3>${escapeHTML(child.name)}</h3><p>${escapeHTML(child.description||'')}</p>
+  ${child.url?`<a href="${escapeHTML(child.url)}" target="_blank" rel="noopener noreferrer"><button class="btn">MỞ ỨNG DỤNG</button></a>`:''}
+ </div>`).join(''):'<p class="note">Chưa có ứng dụng con.</p>';
  document.getElementById('parentAppDetail').style.display='block';
  document.getElementById('parentAppList').style.display='none';
  document.getElementById('parentAppDetail').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function closeParentApp(){
- document.getElementById('parentAppDetail').style.display='none';
- document.getElementById('parentAppList').style.display='grid';
-}
+function closeParentApp(){document.getElementById('parentAppDetail').style.display='none';document.getElementById('parentAppList').style.display='grid';}
 function deleteParentApp(encodedId){
- const id=decodeURIComponent(encodedId);
- const app=parentApps.find(item=>item.id===id);
- if(!app||!confirm('Xóa app cha "'+app.name+'"?'))return;
+ const id=decodeURIComponent(encodedId),app=parentApps.find(item=>item.id===id);
+ if(!app||!confirm('Xóa app cha "'+app.name+'" và toàn bộ app con?'))return;
  parentApps=parentApps.filter(item=>item.id!==id);
- localStorage.setItem('parentApps',JSON.stringify(parentApps));
- showParentApps();
+ if(saveParentApps())showParentApps();
 }
 
 function render(){
