@@ -321,6 +321,19 @@ background-attachment: scroll !important;
  <a href="#products"><button class="btn">KHÁM PHÁ NGAY</button></a>
 </div>
 
+<section id="apps">
+ <h2 class="heading">📱 ỨNG DỤNG</h2>
+ <div class="grid" id="parentAppList">
+  <p class="note">Chưa có ứng dụng nào.</p>
+ </div>
+ <div class="panel" id="parentAppDetail" style="display:none">
+  <h3 id="parentAppDetailTitle"></h3>
+  <p id="parentAppDetailDesc" style="margin-top:10px;color:#ddd"></p>
+  <p class="note">Các ứng dụng con sẽ được thêm trong bước tiếp theo.</p>
+  <button class="btn" onclick="closeParentApp()">QUAY LẠI</button>
+ </div>
+</section>
+
 <section id="products">
  <h2 class="heading">⚡ DANH MỤC SẢN PHẨM</h2>
  <div class="grid" id="productList">
@@ -395,6 +408,14 @@ background-attachment: scroll !important;
   <input id="newPrice" type="number" placeholder="Giá sản phẩm">
   <button class="btn" onclick="addProduct()">THÊM SẢN PHẨM</button>
   <p class="note">Dữ liệu bản demo lưu trên trình duyệt hiện tại.</p>
+  <hr style="margin:18px 0;border-color:#7133a1">
+  <h3>📱 QUẢN LÝ APP CHA</h3>
+  <input id="appParentName" placeholder="Tên app cha (ví dụ: FREE FIRE)">
+  <input id="appParentIcon" placeholder="Biểu tượng (ví dụ: 🔥)">
+  <input id="appParentDesc" placeholder="Mô tả app cha">
+  <button class="btn" onclick="addParentApp()">THÊM APP CHA</button>
+  <div id="adminParentAppList" style="margin-top:15px"></div>
+  <p class="note">App cha sẽ hiển thị ở mục ỨNG DỤNG trên trang chủ. App con sẽ được thêm sau.</p>
   <hr style="margin:18px 0;border-color:#7133a1">
 <h3>🎵 TÙY CHỈNH GIAO DIỆN</h3>
 <label>Nhạc nền (đường dẫn MP3)</label>
@@ -491,6 +512,7 @@ let balance=Number(localStorage.getItem('balance')||0);
 let orders=JSON.parse(localStorage.getItem('orders')||'[]');
 let products=JSON.parse(localStorage.getItem('products')||'[]');
 let revenue=Number(localStorage.getItem('revenue')||0);
+let parentApps=JSON.parse(localStorage.getItem('parentApps')||'[]');
 
 function money(n){
  return Number(n).toLocaleString('vi-VN')+'đ';
@@ -502,6 +524,63 @@ function save(){
  localStorage.setItem('revenue',revenue);
  render();
 }
+function addParentApp(){
+ const name=document.getElementById('appParentName').value.trim();
+ const icon=document.getElementById('appParentIcon').value.trim()||'📱';
+ const description=document.getElementById('appParentDesc').value.trim();
+ if(!name){alert('Vui lòng nhập tên app cha.');return;}
+ if(parentApps.some(app=>app.name.toLowerCase()===name.toLowerCase())){
+  alert('App cha này đã tồn tại.');return;
+ }
+ parentApps.push({id:Date.now().toString(),name,icon,description});
+ localStorage.setItem('parentApps',JSON.stringify(parentApps));
+ document.getElementById('appParentName').value='';
+ document.getElementById('appParentIcon').value='';
+ document.getElementById('appParentDesc').value='';
+ showParentApps();
+ alert('Đã thêm app cha!');
+}
+
+function showParentApps(){
+ const publicList=document.getElementById('parentAppList');
+ const adminList=document.getElementById('adminParentAppList');
+ if(!publicList||!adminList)return;
+ publicList.innerHTML=parentApps.length?parentApps.map(app=>`
+  <div class="card">
+   <div class="icon">${escapeHTML(app.icon||'📱')}</div>
+   <h3>${escapeHTML(app.name)}</h3>
+   <p>${escapeHTML(app.description||'')}</p>
+   <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM ỨNG DỤNG</button>
+  </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
+ adminList.innerHTML=parentApps.length?parentApps.map(app=>`
+  <div style="padding:10px;border-bottom:1px solid #443052">
+   <b>${escapeHTML(app.icon||'📱')} ${escapeHTML(app.name)}</b>
+   <button class="btn" style="margin-left:8px;padding:7px 12px" onclick="deleteParentApp('${encodeURIComponent(app.id)}')">XÓA</button>
+  </div>`).join(''):'<p class="note">Chưa có app cha.</p>';
+}
+
+function openParentApp(encodedId){
+ const app=parentApps.find(item=>item.id===decodeURIComponent(encodedId));
+ if(!app)return;
+ document.getElementById('parentAppDetailTitle').textContent=(app.icon||'📱')+' '+app.name;
+ document.getElementById('parentAppDetailDesc').textContent=app.description||'';
+ document.getElementById('parentAppDetail').style.display='block';
+ document.getElementById('parentAppList').style.display='none';
+ document.getElementById('parentAppDetail').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeParentApp(){
+ document.getElementById('parentAppDetail').style.display='none';
+ document.getElementById('parentAppList').style.display='grid';
+}
+function deleteParentApp(encodedId){
+ const id=decodeURIComponent(encodedId);
+ const app=parentApps.find(item=>item.id===id);
+ if(!app||!confirm('Xóa app cha "'+app.name+'"?'))return;
+ parentApps=parentApps.filter(item=>item.id!==id);
+ localStorage.setItem('parentApps',JSON.stringify(parentApps));
+ showParentApps();
+}
+
 function render(){
  document.getElementById('balance').textContent=money(balance);
  document.getElementById('orders').textContent=orders.length;
@@ -537,6 +616,7 @@ function adminLogin(){
  if(document.getElementById('password').value==='admin123'){
   document.getElementById('login').style.display='none';
   document.getElementById('adminPanel').style.display='block';
+   showParentApps();
  }else alert('Sai mật khẩu!');
 }
 function addProduct(){
@@ -570,6 +650,7 @@ render();
 showProducts();
  render();
 showProducts();
+showParentApps();
 
 function playStoreMusic(){
   const audio = document.getElementById('publicMusic');
