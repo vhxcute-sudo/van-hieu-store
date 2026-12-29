@@ -419,6 +419,7 @@ background-attachment: scroll !important;
   <input id="appParentImage" type="file" accept="image/*">
   <button class="btn" onclick="addParentApp()">THÊM APP CHA</button>
   <div id="adminParentAppList" style="margin-top:15px"></div>
+   <button class="btn" onclick="syncParentAppsToCloud()" style="margin-top:12px">☁️ ĐỒNG BỘ APP CHA / APP CON LÊN SUPABASE</button>
   <p class="note">Có thể thêm nhiều App con bên trong từng App cha. Ảnh được lưu trên trình duyệt hiện tại.</p>
   <hr style="margin:18px 0;border-color:#7133a1">
 <h3>🎵 TÙY CHỈNH GIAO DIỆN</h3>
@@ -652,7 +653,7 @@ async function addParentApp(){
   document.getElementById('appParentIcon').value='';
   document.getElementById('appParentDesc').value='';
   document.getElementById('appParentImage').value='';
-  showParentApps();alert('Đã thêm App cha!');
+  showParentApps();if(adminSession)await syncParentAppsToCloud();alert('Đã thêm App cha!');
  }catch(e){alert(e.message||'Không thể thêm ảnh.');}
 }
 function showParentApps(){
@@ -700,14 +701,14 @@ async function addChildApp(encodedParentId){
   parent.children=parent.children||[];
   parent.children.push({id:Date.now().toString(),name,description,url,image,price});
   if(!saveParentApps())return;
-  showParentApps();alert('Đã thêm App con!');
+  showParentApps();if(adminSession)await syncParentAppsToCloud();alert('Đã thêm App con!');
  }catch(e){alert(e.message||'Không thể thêm ảnh.');}
 }
 function deleteChildApp(encodedParentId,encodedChildId){
  const parent=parentApps.find(a=>a.id===decodeURIComponent(encodedParentId));if(!parent)return;
  if(!confirm('Xóa App con này?'))return;
  parent.children=(parent.children||[]).filter(c=>c.id!==decodeURIComponent(encodedChildId));
- if(saveParentApps())showParentApps();
+ if(saveParentApps()){showParentApps();if(adminSession)syncParentAppsToCloud();}
 }
 function openParentApp(encodedId){
  const app=parentApps.find(item=>item.id===decodeURIComponent(encodedId));if(!app)return;
@@ -730,7 +731,7 @@ function deleteParentApp(encodedId){
  const id=decodeURIComponent(encodedId),app=parentApps.find(item=>item.id===id);
  if(!app||!confirm('Xóa app cha "'+app.name+'" và toàn bộ app con?'))return;
  parentApps=parentApps.filter(item=>item.id!==id);
- if(saveParentApps())showParentApps();
+ if(saveParentApps()){showParentApps();if(adminSession)syncParentAppsToCloud();}
 }
 
 function render(){
@@ -780,6 +781,11 @@ async function adminLogin(){
  document.getElementById('login').style.display='none';
  document.getElementById('adminPanel').style.display='block';
  showParentApps();
+ const cloudHasApps = await loadParentAppsFromCloud();
+ if(!cloudHasApps && parentApps.length){
+   await syncParentAppsToCloud();
+   await loadParentAppsFromCloud();
+ }
 }
 function addProduct(){
  let name=document.getElementById('newName').value.trim();
