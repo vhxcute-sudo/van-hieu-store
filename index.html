@@ -699,7 +699,7 @@ function showParentApps(){
     <input id="childDesc_${encodeURIComponent(app.id)}" placeholder="Mô tả App con">
     <input id="childUrl_${encodeURIComponent(app.id)}" placeholder="Link App con (không bắt buộc)">
     <input id="childPrice_${encodeURIComponent(app.id)}" type="number" min="0" placeholder="Giá KEY (VNĐ)">
-    <textarea id="childPackages_${encodeURIComponent(app.id)}" rows="3" placeholder="Các gói (mỗi dòng một gói): 1 ngày|17000&#10;7 ngày|50000&#10;30 ngày|120000" style="width:100%;padding:12px;margin:8px 0;border:1px solid #7133a1;border-radius:8px;background:#0d0917;color:white"></textarea>
+    <textarea id="childPackages_${encodeURIComponent(app.id)}" rows="3" placeholder="Các gói (mỗi dòng: tên gói|giá|số key trong kho): 7 ngày|50000|100&#10;1 tuần|60000|50&#10;30 ngày|120000|30" style="width:100%;padding:12px;margin:8px 0;border:1px solid #7133a1;border-radius:8px;background:#0d0917;color:white"></textarea>
     <label>Ảnh App con</label><input id="childImage_${encodeURIComponent(app.id)}" type="file" accept="image/*">
     <button class="btn" onclick="addChildApp('${encodeURIComponent(app.id)}')">THÊM APP CON</button>
    </div>
@@ -715,7 +715,7 @@ function showParentApps(){
      <input id="editChildDesc_${encodeURIComponent(child.id)}" placeholder="Mô tả App con">
      <input id="editChildUrl_${encodeURIComponent(child.id)}" placeholder="Link App con (không bắt buộc)">
      <input id="editChildPrice_${encodeURIComponent(child.id)}" type="number" min="0" placeholder="Giá mặc định (VNĐ)">
-     <label>Các gói — mỗi dòng: tên gói|giá (VD: 1 ngày|17000)</label>
+     <label>Các gói — mỗi dòng: tên gói|giá|số key trong kho (VD: 7 ngày|50000|100)</label>
      <textarea id="editChildPackages_${encodeURIComponent(child.id)}" rows="4" style="width:100%;padding:12px;margin:8px 0;border:1px solid #7133a1;border-radius:8px;background:#0d0917;color:white"></textarea>
      <label>Đổi ảnh App con (không bắt buộc)</label>
      <input id="editChildImage_${encodeURIComponent(child.id)}" type="file" accept="image/*">
@@ -734,7 +734,7 @@ async function addChildApp(encodedParentId){
  const url=document.getElementById('childUrl_'+key).value.trim();
  const price=Number(document.getElementById('childPrice_'+key).value||0);
  const packageText=document.getElementById('childPackages_'+key).value.trim();
- const packages=packageText?packageText.split('\n').map(line=>{const parts=line.split('|');return {name:(parts[0]||'').trim(),price:Number((parts[1]||'').trim())};}).filter(x=>x.name&&Number.isFinite(x.price)&&x.price>=0):[];
+ const packages=packageText?packageText.split('\n').map(line=>{const parts=line.split('|');return {name:(parts[0]||'').trim(),price:Number((parts[1]||'').trim()),stock:parts.length>2&&parts[2].trim()!==''?Number(parts[2].trim()):null};}).filter(x=>x.name&&Number.isFinite(x.price)&&x.price>=0&&(x.stock===null||(Number.isInteger(x.stock)&&x.stock>=0))):[];
  if(packageText&&!packages.length){alert('Gói chưa đúng định dạng. Ví dụ: 1 ngày|17000');return;}
  const file=document.getElementById('childImage_'+key).files[0];
  if(!name){alert('Nhập tên App con trước nhé.');return;}
@@ -765,7 +765,7 @@ function openChildEditor(encodedParentId,encodedChildId){
  document.getElementById('editChildDesc_'+id).value=child.description||'';
  document.getElementById('editChildUrl_'+id).value=child.url||'';
  document.getElementById('editChildPrice_'+id).value=Number(child.price||0);
- document.getElementById('editChildPackages_'+id).value=(Array.isArray(child.packages)?child.packages:[]).map(p=>(p.name||'')+'|'+Number(p.price||0)).join('\n');
+ document.getElementById('editChildPackages_'+id).value=(Array.isArray(child.packages)?child.packages:[]).map(p=>(p.name||'')+'|'+Number(p.price||0)+'|'+(p.stock===undefined?'':Number(p.stock||0))).join('\n');
  document.getElementById('editChildImage_'+id).value='';
  editor.style.display=editor.style.display==='none'?'block':'none';
 }
@@ -789,10 +789,11 @@ async function saveChildEdit(encodedParentId,encodedChildId){
   const parts=line.split('|');
   const packageName=(parts[0]||'').trim();
   const packagePrice=Number((parts[1]||'').trim());
-  if(!packageName||parts.length<2||!Number.isFinite(packagePrice)||packagePrice<0){
-   alert('Dòng gói chưa đúng. Hãy nhập theo mẫu: 1 ngày|17000');return;
+  const stock=parts.length>2&&parts[2].trim()!==''?Number(parts[2].trim()):null;
+  if(!packageName||parts.length<2||!Number.isFinite(packagePrice)||packagePrice<0||(stock!==null&&(!Number.isInteger(stock)||stock<0))){
+   alert('Dòng gói chưa đúng. Nhập: 7 ngày|50000|100 (tên|giá|số key trong kho)');return;
   }
-  packages.push({name:packageName,price:packagePrice});
+  packages.push({name:packageName,price:packagePrice,stock});
  }
  if(!name){alert('Tên App con không được để trống.');return;}
  if(!Number.isFinite(price)||price<0){alert('Giá mặc định không hợp lệ.');return;}
@@ -820,7 +821,7 @@ function renderChildShopCard(child){
  return `<div id="childCard_${safe}" class="card child-shop-card">
   <div class="child-shop-head">${child.image?`<img src="${child.image}" alt="${escapeHTML(child.name)}">`:`<div style="font-size:42px;width:66px;text-align:center">📲</div>`}<div><h3>${escapeHTML(child.name)}</h3><p>● SẴN SÀNG CHỌN GÓI</p></div></div>
   ${child.description?`<p style="color:#bbb;margin-bottom:12px">${escapeHTML(child.description)}</p>`:''}
-  <div class="child-shop-banner"><div class="child-shop-label">▣ &nbsp; CHỌN GÓI</div><div class="child-plan-list">${packages.map((p,i)=>`<button class="child-plan ${i===state.index?'active':''}" onclick="chooseChildPackage('${safe}',${i})"><strong>${escapeHTML(p.name)}</strong><b>${money(p.price)}</b></button>`).join('')}</div></div>
+  <div class="child-shop-banner"><div class="child-shop-label">▣ &nbsp; CHỌN GÓI</div><div class="child-plan-list">${packages.map((p,i)=>`<button class="child-plan ${i===state.index?'active':''}" onclick="chooseChildPackage('${safe}',${i})"><strong>${escapeHTML(p.name)}</strong><b>${money(p.price)}</b><small style="display:block">${p.stock===null||p.stock===undefined?'Không giới hạn':`Còn ${Number(p.stock)||0} key`}</small></button>`).join('')}</div></div>
   <div class="child-shop-row"><span>▱ &nbsp; SỐ LƯỢNG</span><div class="child-qty"><button onclick="changeChildQty('${safe}',-1)">−</button><b id="childQty_${safe}">${state.qty}</b><button onclick="changeChildQty('${safe}',1)">+</button></div></div>
   <div class="child-shop-row"><span>◉ &nbsp; THANH TOÁN BẰNG</span><b style="background:#00e9a0;color:#00271a;padding:8px 16px;border-radius:10px">VNĐ</b></div>
   <div class="child-voucher"><input id="childVoucher_${safe}" placeholder="NHẬP MÃ VOUCHER GIẢM" value="${escapeHTML(state.voucher)}"><button onclick="applyChildVoucher('${safe}')">ÁP DỤNG</button></div>
@@ -835,10 +836,10 @@ function refreshChildShopCard(encodedId){
  if(!child)return;
  const old=document.querySelector(`[data-child-shop="${CSS.escape(id)}"]`);
 }
-function chooseChildPackage(encodedId,index){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;state.index=index;const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const safe=encodeURIComponent(id);const holder=document.getElementById('childCard_'+safe);if(holder)holder.outerHTML=renderChildShopCard(child).replace('class="card child-shop-card"','class="card child-shop-card" id="childCard_'+safe+'"');}
-function changeChildQty(encodedId,delta){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;state.qty=Math.max(1,Math.min(99,state.qty+delta));const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const safe=encodeURIComponent(id);document.getElementById('childQty_'+safe).textContent=state.qty;document.getElementById('childTotal_'+safe).textContent=money(childPackages(child)[state.index].price*state.qty);}
+function chooseChildPackage(encodedId,index){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;state.index=index;state.qty=1;const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const safe=encodeURIComponent(id);const holder=document.getElementById('childCard_'+safe);if(holder)holder.outerHTML=renderChildShopCard(child).replace('class="card child-shop-card"','class="card child-shop-card" id="childCard_'+safe+'"');}
+function changeChildQty(encodedId,delta){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const plan=childPackages(child)[state.index];const max=plan.stock===null||plan.stock===undefined?99:Math.min(99,Number(plan.stock)||0);state.qty=Math.max(1,Math.min(max,state.qty+delta));const safe=encodeURIComponent(id);document.getElementById('childQty_'+safe).textContent=state.qty;document.getElementById('childTotal_'+safe).textContent=money(plan.price*state.qty);}
 function applyChildVoucher(encodedId){const id=decodeURIComponent(encodedId),safe=encodeURIComponent(id),state=childShopState[id];if(!state)return;state.voucher=document.getElementById('childVoucher_'+safe).value.trim();alert('Mã voucher đã được ghi nhận trên giao diện. Chức năng kiểm tra và giảm giá chưa được kết nối.');}
-function buyChildPackage(encodedId){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const plan=childPackages(child)[state.index];alert('Gói đã chọn: '+child.name+' - '+plan.name+'\nSố lượng: '+state.qty+'\nTổng: '+money(plan.price*state.qty)+'\n\nHiện hệ thống chưa kết nối thanh toán và cấp key tự động.');}
+function buyChildPackage(encodedId){const id=decodeURIComponent(encodedId),state=childShopState[id];if(!state)return;const child=parentApps.flatMap(p=>p.children||[]).find(c=>String(c.id)===id);if(!child)return;const plan=childPackages(child)[state.index];if(plan.stock!==null&&plan.stock!==undefined&&state.qty>Number(plan.stock)){alert('Số lượng vượt quá số key còn trong kho.');return;}if(plan.stock===0){alert('Gói này hiện đã hết key.');return;}alert('Gói đã chọn: '+child.name+' - '+plan.name+'\nSố lượng: '+state.qty+'\nTổng: '+money(plan.price*state.qty)+'\n\nHiện hệ thống chưa kết nối thanh toán và cấp key tự động nên kho chưa bị trừ.');}
 
 function openParentApp(encodedId){
  const app=parentApps.find(item=>item.id===decodeURIComponent(encodedId));if(!app)return;
