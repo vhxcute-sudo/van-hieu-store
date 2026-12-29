@@ -296,6 +296,7 @@ background-attachment: scroll !important;
     border: 1px solid #7133a1 !important;
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -394,9 +395,10 @@ background-attachment: scroll !important;
 <section id="admin">
  <h2 class="heading">🔐 QUẢN TRỊ VŨ HIẾU STORE</h2>
  <div class="panel" id="login">
-  <input id="password" type="password" placeholder="Mật khẩu quản trị">
-  <button class="btn" onclick="adminLogin()">ĐĂNG NHẬP</button>
-  <p class="note">Mật khẩu demo: admin123. Cần chuyển xác thực sang máy chủ trước khi sử dụng thật.</p>
+  <input id="adminEmail" type="email" placeholder="Email Admin Supabase">
+  <input id="password" type="password" placeholder="Mật khẩu Admin Supabase">
+  <button class="btn" onclick="adminLogin()">ĐĂNG NHẬP ADMIN</button>
+  <p class="note">Đăng nhập bằng tài khoản đã tạo trong Supabase Authentication. Tài khoản cần được cấp role admin.</p>
  </div>
  <div class="panel" id="adminPanel" style="display:none">
   <h3>THỐNG KÊ</h3>
@@ -438,7 +440,90 @@ style="width:100%;margin-top:12px;">
  <p>👑 Quản trị bởi Admin Vũ Hiếu</p>
 </footer>
 
-<script>function toggleAdminAccess(){
+<script>
+const SUPABASE_URL = 'https://lphjklcdelkgkicrnbvk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_qQiFHP_2RejBi6B2g5JZkA_LyKbhhvq';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let adminSession = null;
+
+async function loadParentAppsFromCloud(){
+  try{
+    const {data: parents, error: pErr} = await supabaseClient
+      .from('parent_apps').select('*').order('created_at',{ascending:true});
+    if(pErr) throw pErr;
+    if(!parents || parents.length===0) return false;
+    const {data: children, error: cErr} = await supabaseClient
+      .from('child_apps').select('*').order('created_at',{ascending:true});
+    if(cErr) throw cErr;
+    parentApps = parents.map(p=>({
+      id:String(p.id), name:p.name||'', icon:p.icon||'📱',
+      description:p.description||'', image:p.image||'',
+      children:(children||[]).filter(c=>String(c.parent_id)===String(p.id)).map(c=>({
+        id:String(c.id), name:c.name||'', description:c.description||'',
+        url:c.url||'', image:c.image||'', price:Number(c.price||0)
+      }))
+    }));
+    showParentApps();
+    return true;
+  }catch(e){
+    console.warn('Không tải được danh mục từ Supabase:',e);
+    return false;
+  }
+}
+
+async function syncParentAppsToCloud(){
+  if(!adminSession){alert('M cần đăng nhập Admin Supabase trước.');return;}
+  try{
+    const parentRows = parentApps.map(p=>({
+      id:String(p.id), name:p.name, icon:p.icon||'📱',
+      description:p.description||'', image:p.image||''
+    }));
+    if(parentRows.length){
+      const {error}=await supabaseClient.from('parent_apps').upsert(parentRows);
+      if(error) throw error;
+    }
+    const childRows=[];
+    parentApps.forEach(p=>(p.children||[]).forEach(c=>childRows.push({
+      id:String(c.id), parent_id:String(p.id), name:c.name,
+      description:c.description||'', url:c.url||'', image:c.image||'',
+      price:Number(c.price||0)
+    })));
+    if(childRows.length){
+      const {error}=await supabaseClient.from('child_apps').upsert(childRows);
+      if(error) throw error;
+    }
+    const parentIds=parentRows.map(x=>x.id);
+    if(parentIds.length){
+      const {error}=await supabaseClient.from('parent_apps').delete().not('id','in','('+parentIds.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')');
+      if(error) throw error;
+    }else{
+      const {error}=await supabaseClient.from('parent_apps').delete().neq('id','');
+      if(error) throw error;
+    }
+    const childIds=childRows.map(x=>x.id);
+    if(childIds.length){
+      const {error}=await supabaseClient.from('child_apps').delete().not('id','in','('+childIds.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')');
+      if(error) throw error;
+    }else{
+      const {error}=await supabaseClient.from('child_apps').delete().neq('id','');
+      if(error) throw error;
+    }
+    alert('Đã đồng bộ danh mục App cha / App con lên Supabase!');
+  }catch(e){
+    console.error(e);
+    alert('Đồng bộ chưa thành công: '+(e.message||'Lỗi Supabase'));
+  }
+}
+
+function requestChildKey(encodedChildId){
+  const childId=decodeURIComponent(encodedChildId);
+  let child=null;
+  parentApps.some(p=>(p.children||[]).some(c=>{if(String(c.id)===childId){child=c;return true;}return false;}));
+  if(!child)return;
+  alert('App: '+child.name+'\\nGiá KEY: '+money(child.price||0)+'\\n\\nChức năng mua và giao KEY tự động sẽ được kết nối sau. Hiện tại chưa thanh toán hoặc cấp KEY thật.');
+}
+
+function toggleAdminAccess(){
   const admin = document.getElementById('admin');
   if(!admin) return;
   admin.style.display = location.hash === '#admin' ? 'block' : 'none';
@@ -588,11 +673,12 @@ function showParentApps(){
     <input id="childName_${encodeURIComponent(app.id)}" placeholder="Tên App con">
     <input id="childDesc_${encodeURIComponent(app.id)}" placeholder="Mô tả App con">
     <input id="childUrl_${encodeURIComponent(app.id)}" placeholder="Link App con (không bắt buộc)">
+    <input id="childPrice_${encodeURIComponent(app.id)}" type="number" min="0" placeholder="Giá KEY (VNĐ)">
     <label>Ảnh App con</label><input id="childImage_${encodeURIComponent(app.id)}" type="file" accept="image/*">
     <button class="btn" onclick="addChildApp('${encodeURIComponent(app.id)}')">THÊM APP CON</button>
    </div>
    <div style="margin-top:10px">${(app.children||[]).map(child=>`<div style="padding:8px;border-top:1px solid #443052">
-    <b>${escapeHTML(child.name)}</b>${child.image?`<img src="${child.image}" style="display:block;width:100%;max-width:130px;max-height:85px;object-fit:contain;margin:6px 0">`:''}
+    <b>${escapeHTML(child.name)}</b> <span style="color:#ffcf65">${money(child.price||0)}</span>${child.image?`<img src="${child.image}" style="display:block;width:100%;max-width:130px;max-height:85px;object-fit:contain;margin:6px 0">`:''}
     <button class="btn" style="padding:6px 10px" onclick="deleteChildApp('${encodeURIComponent(app.id)}','${encodeURIComponent(child.id)}')">XÓA APP CON</button>
    </div>`).join('')||'<p class="note">Chưa có App con.</p>'}</div>
    <button class="btn" style="margin-top:10px;background:#8b2635" onclick="deleteParentApp('${encodeURIComponent(app.id)}')">XÓA APP CHA</button>
@@ -604,13 +690,15 @@ async function addChildApp(encodedParentId){
  const name=document.getElementById('childName_'+key).value.trim();
  const description=document.getElementById('childDesc_'+key).value.trim();
  const url=document.getElementById('childUrl_'+key).value.trim();
+ const price=Number(document.getElementById('childPrice_'+key).value||0);
  const file=document.getElementById('childImage_'+key).files[0];
  if(!name){alert('Nhập tên App con trước nhé.');return;}
+ if(!Number.isFinite(price)||price<0){alert('Giá KEY không hợp lệ.');return;}
  if(url&&!/^https?:\/\//i.test(url)){alert('Link phải bắt đầu bằng http:// hoặc https://');return;}
  try{
   const image=await imageFileToDataURL(file);
   parent.children=parent.children||[];
-  parent.children.push({id:Date.now().toString(),name,description,url,image});
+  parent.children.push({id:Date.now().toString(),name,description,url,image,price});
   if(!saveParentApps())return;
   showParentApps();alert('Đã thêm App con!');
  }catch(e){alert(e.message||'Không thể thêm ảnh.');}
@@ -629,7 +717,9 @@ function openParentApp(encodedId){
  document.getElementById('parentAppChildList').innerHTML=children.length?children.map(child=>`<div class="card">
   ${child.image?`<img src="${child.image}" alt="${escapeHTML(child.name)}" style="width:100%;max-height:170px;object-fit:contain;border-radius:10px;margin-bottom:10px">`:`<div class="icon">📲</div>`}
   <h3>${escapeHTML(child.name)}</h3><p>${escapeHTML(child.description||'')}</p>
-  ${child.url?`<a href="${escapeHTML(child.url)}" target="_blank" rel="noopener noreferrer"><button class="btn">MỞ ỨNG DỤNG</button></a>`:''}
+  <div class="price">${money(child.price||0)}</div>
+  <button class="btn" onclick="requestChildKey('${encodeURIComponent(child.id)}')">MUA KEY</button>
+  ${child.url?`<p style="margin-top:10px"><a href="${escapeHTML(child.url)}" target="_blank" rel="noopener noreferrer" style="color:#d8a4ff">MỞ ỨNG DỤNG</a></p>`:''}
  </div>`).join(''):'<p class="note">Chưa có ứng dụng con.</p>';
  document.getElementById('parentAppDetail').style.display='block';
  document.getElementById('parentAppList').style.display='none';
@@ -674,12 +764,22 @@ function buy(name,price){
  save();
  alert('Đã tạo đơn thử nghiệm. Chưa giao KEY thật.');
 }
-function adminLogin(){
- if(document.getElementById('password').value==='admin123'){
-  document.getElementById('login').style.display='none';
-  document.getElementById('adminPanel').style.display='block';
-   showParentApps();
- }else alert('Sai mật khẩu!');
+async function adminLogin(){
+ const email=document.getElementById('adminEmail').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password){alert('Nhập email và mật khẩu Admin Supabase.');return;}
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){alert('Đăng nhập chưa thành công: '+error.message);return;}
+ adminSession=data.session;
+ const role=data.user?.app_metadata?.role;
+ if(role!=='admin'){
+   await supabaseClient.auth.signOut();adminSession=null;
+   alert('Tài khoản này chưa được cấp quyền Admin. Cần gán role admin trong Supabase.');
+   return;
+ }
+ document.getElementById('login').style.display='none';
+ document.getElementById('adminPanel').style.display='block';
+ showParentApps();
 }
 function addProduct(){
  let name=document.getElementById('newName').value.trim();
@@ -713,6 +813,7 @@ showProducts();
  render();
 showProducts();
 showParentApps();
+loadParentAppsFromCloud();
 
 function playStoreMusic(){
   const audio = document.getElementById('publicMusic');
