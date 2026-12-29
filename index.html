@@ -344,7 +344,97 @@ background-attachment: scroll !important;
 @media(min-width:700px){#parentAppList{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#parentAppList .card{padding:16px 12px}#parentAppList .card img{width:92px !important;height:92px !important}}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+// ===== TÀI KHOẢN KHÁCH HÀNG: SUPABASE AUTH =====
+let customerSession = null;
+
+function setCustomerAccount(user){
+  const forms = document.getElementById('customerAuthForms');
+  const info = document.getElementById('customerAccountInfo');
+  if(!forms || !info) return;
+  if(user){
+    forms.style.display = 'none';
+    info.style.display = 'block';
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || 'khách hàng';
+    document.getElementById('customerDisplayName').textContent = name;
+    document.getElementById('customerDisplayEmail').textContent = user.email || '';
+  }else{
+    forms.style.display = 'block';
+    info.style.display = 'none';
+  }
+}
+
+async function customerRegister(){
+  const name = document.getElementById('customerRegisterName').value.trim();
+  const email = document.getElementById('customerRegisterEmail').value.trim();
+  const password = document.getElementById('customerRegisterPassword').value;
+  const password2 = document.getElementById('customerRegisterPassword2').value;
+  if(!name || !email || !password || !password2){
+    alert('M nhập đầy đủ tên, email và mật khẩu nhé.'); return;
+  }
+  if(password.length < 6){
+    alert('Mật khẩu cần ít nhất 6 ký tự.'); return;
+  }
+  if(password !== password2){
+    alert('Hai mật khẩu không khớp.'); return;
+  }
+  const button = document.querySelector('#customerAuthForms button[onclick="customerRegister()"]');
+  if(button){button.disabled=true;button.textContent='ĐANG TẠO TÀI KHOẢN...';}
+  try{
+    const {data,error} = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options:{data:{full_name:name}}
+    });
+    if(error) throw error;
+    if(data.session){
+      customerSession = data.session;
+      setCustomerAccount(data.user);
+      alert('Đăng ký thành công! M đã đăng nhập.');
+    }else{
+      alert('Đã tạo tài khoản. Hãy kiểm tra email để xác nhận nếu Supabase yêu cầu, sau đó đăng nhập.');
+    }
+  }catch(e){
+    alert('Đăng ký chưa thành công: '+(e.message || 'Lỗi Supabase'));
+  }finally{
+    if(button){button.disabled=false;button.textContent='TẠO TÀI KHOẢN';}
+  }
+}
+
+async function customerLogin(){
+  const email = document.getElementById('customerLoginEmail').value.trim();
+  const password = document.getElementById('customerLoginPassword').value;
+  if(!email || !password){alert('Nhập email và mật khẩu nhé.');return;}
+  try{
+    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    customerSession = data.session;
+    setCustomerAccount(data.user);
+    alert('Đăng nhập thành công!');
+  }catch(e){
+    alert('Đăng nhập chưa thành công: '+(e.message || 'Kiểm tra email và mật khẩu.'));
+  }
+}
+
+async function customerLogout(){
+  const {error} = await supabaseClient.auth.signOut();
+  if(error){alert('Đăng xuất chưa thành công: '+error.message);return;}
+  customerSession = null;
+  setCustomerAccount(null);
+  alert('Đã đăng xuất.');
+}
+
+// Khôi phục phiên đăng nhập khi khách tải lại website.
+supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error){console.warn('Không đọc được phiên đăng nhập:',error);return;}
+  customerSession = data.session;
+  setCustomerAccount(data.session?.user || null);
+});
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  customerSession = session;
+  setCustomerAccount(session?.user || null);
+});
+\n</script>
 </head>
 <body>
 
@@ -385,7 +475,33 @@ background-attachment: scroll !important;
 <!-- Danh mục sản phẩm cũ đã được ẩn khỏi giao diện khách; giữ vùng dữ liệu để không làm hỏng chức năng Admin. -->
 <div id="productList" style="display:none"></div>
 
-<section id="topup">
+
+<section id="account">
+ <h2 class="heading">👤 TÀI KHOẢN KHÁCH HÀNG</h2>
+ <div class="panel" id="customerAuthPanel">
+  <div id="customerAuthForms">
+   <h3>ĐĂNG NHẬP</h3>
+   <input id="customerLoginEmail" type="email" autocomplete="email" placeholder="Email">
+   <input id="customerLoginPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu">
+   <button class="btn" onclick="customerLogin()">ĐĂNG NHẬP</button>
+   <hr style="margin:18px 0;border-color:#7133a1">
+   <h3>ĐĂNG KÝ TÀI KHOẢN</h3>
+   <input id="customerRegisterName" autocomplete="name" placeholder="Tên khách hàng">
+   <input id="customerRegisterEmail" type="email" autocomplete="email" placeholder="Email">
+   <input id="customerRegisterPassword" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 6 ký tự)">
+   <input id="customerRegisterPassword2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+   <button class="btn" onclick="customerRegister()">TẠO TÀI KHOẢN</button>
+   <p class="note">Khách hàng tự đăng ký, không cần Admin duyệt. Email xác nhận (nếu có) phụ thuộc cài đặt Supabase Authentication.</p>
+  </div>
+  <div id="customerAccountInfo" style="display:none">
+   <h3>Xin chào, <span id="customerDisplayName">khách hàng</span> 👋</h3>
+   <p style="margin-top:10px">Email: <b id="customerDisplayEmail"></b></p>
+   <p class="note">Bạn đã đăng nhập vào VŨ HIẾU STORE.</p>
+   <button class="btn" onclick="customerLogout()">ĐĂNG XUẤT</button>
+  </div>
+ </div>
+</section>
+\n<section id="topup">
  <h2 class="heading">💎 NẠP TIỀN TÀI KHOẢN</h2>
  <div class="panel">
   <p>Số dư: <b id="balance">0đ</b></p>
