@@ -319,6 +319,30 @@ background-attachment: scroll !important;
 .child-voucher button{white-space:nowrap;background:#113b31;border:1px solid #087b59;color:#fff;border-radius:9px;padding:0 13px;font-weight:bold}
 .child-shop-note{font-size:12px;color:#aaa;line-height:1.5;margin-top:10px}
 
+
+/* APP CHA: luoi gon 3 cot theo mau tham khao */
+#parentAppList{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ align-items:start;
+}
+#parentAppList .card{
+ min-width:0; padding:12px 8px; border:1px solid rgba(190,150,255,.16);
+ border-radius:16px; background:rgba(8,8,18,.55); text-align:center;
+}
+#parentAppList .card img{
+ display:block; width:76px !important; height:76px !important;
+ max-width:100%; max-height:none !important; object-fit:cover !important;
+ margin:0 auto 9px !important; border-radius:15px !important;
+}
+#parentAppList .card .icon{font-size:34px; margin:8px auto 10px}
+#parentAppList .card h3{font-size:clamp(11px,2.8vw,15px); line-height:1.25; margin:0 0 5px; overflow-wrap:anywhere}
+#parentAppList .card p{font-size:11px; line-height:1.25; margin:4px 0; color:#aeb4c5}
+#parentAppList .card .app-child-count{display:block; font-size:11px; color:#9ca3af; margin:5px 0 8px}
+#parentAppList .card .btn{width:100%; padding:8px 4px; font-size:10px; border-radius:8px}
+@media(min-width:700px){#parentAppList{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#parentAppList .card{padding:16px 12px}#parentAppList .card img{width:92px !important;height:92px !important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -687,8 +711,9 @@ function showParentApps(){
  publicList.innerHTML=parentApps.length?parentApps.map(app=>`
   <div class="card">
    ${app.image?`<img src="${app.image}" alt="${escapeHTML(app.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:12px">`:`<div class="icon">${escapeHTML(app.icon||'📱')}</div>`}
-   <h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description||'')}</p>
-   <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM ỨNG DỤNG</button>
+   <h3>${escapeHTML(app.name)}</h3>
+   <span class="app-child-count">${(app.children||[]).length} APP CON</span>
+   <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM</button>
   </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
  adminList.innerHTML=parentApps.length?parentApps.map(app=>`
   <div style="padding:14px;border:1px solid #443052;border-radius:10px;margin:12px 0">
