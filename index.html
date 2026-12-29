@@ -343,124 +343,42 @@ background-attachment: scroll !important;
 #parentAppList .card .btn{width:100%; padding:8px 4px; font-size:10px; border-radius:8px}
 @media(min-width:700px){#parentAppList{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#parentAppList .card{padding:16px 12px}#parentAppList .card img{width:92px !important;height:92px !important}}
 
+
+/* Tách nội dung thành từng trang điều hướng */
+.store-page{display:none;min-height:60vh}
+.store-page.active{display:block}
+nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
+@media(max-width:600px){header{padding:14px 4%}nav{gap:12px}nav a{font-size:13px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-// ===== TÀI KHOẢN KHÁCH HÀNG: SUPABASE AUTH =====
-let customerSession = null;
-
-function setCustomerAccount(user){
-  const forms = document.getElementById('customerAuthForms');
-  const info = document.getElementById('customerAccountInfo');
-  if(!forms || !info) return;
-  if(user){
-    forms.style.display = 'none';
-    info.style.display = 'block';
-    const name = user.user_metadata?.full_name || user.user_metadata?.name || 'khách hàng';
-    document.getElementById('customerDisplayName').textContent = name;
-    document.getElementById('customerDisplayEmail').textContent = user.email || '';
-  }else{
-    forms.style.display = 'block';
-    info.style.display = 'none';
-  }
-}
-
-async function customerRegister(){
-  const name = document.getElementById('customerRegisterName').value.trim();
-  const email = document.getElementById('customerRegisterEmail').value.trim();
-  const password = document.getElementById('customerRegisterPassword').value;
-  const password2 = document.getElementById('customerRegisterPassword2').value;
-  if(!name || !email || !password || !password2){
-    alert('M nhập đầy đủ tên, email và mật khẩu nhé.'); return;
-  }
-  if(password.length < 6){
-    alert('Mật khẩu cần ít nhất 6 ký tự.'); return;
-  }
-  if(password !== password2){
-    alert('Hai mật khẩu không khớp.'); return;
-  }
-  const button = document.querySelector('#customerAuthForms button[onclick="customerRegister()"]');
-  if(button){button.disabled=true;button.textContent='ĐANG TẠO TÀI KHOẢN...';}
-  try{
-    const {data,error} = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options:{data:{full_name:name}}
-    });
-    if(error) throw error;
-    if(data.session){
-      customerSession = data.session;
-      setCustomerAccount(data.user);
-      alert('Đăng ký thành công! M đã đăng nhập.');
-    }else{
-      alert('Đã tạo tài khoản. Hãy kiểm tra email để xác nhận nếu Supabase yêu cầu, sau đó đăng nhập.');
-    }
-  }catch(e){
-    alert('Đăng ký chưa thành công: '+(e.message || 'Lỗi Supabase'));
-  }finally{
-    if(button){button.disabled=false;button.textContent='TẠO TÀI KHOẢN';}
-  }
-}
-
-async function customerLogin(){
-  const email = document.getElementById('customerLoginEmail').value.trim();
-  const password = document.getElementById('customerLoginPassword').value;
-  if(!email || !password){alert('Nhập email và mật khẩu nhé.');return;}
-  try{
-    const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
-    if(error) throw error;
-    customerSession = data.session;
-    setCustomerAccount(data.user);
-    alert('Đăng nhập thành công!');
-  }catch(e){
-    alert('Đăng nhập chưa thành công: '+(e.message || 'Kiểm tra email và mật khẩu.'));
-  }
-}
-
-async function customerLogout(){
-  const {error} = await supabaseClient.auth.signOut();
-  if(error){alert('Đăng xuất chưa thành công: '+error.message);return;}
-  customerSession = null;
-  setCustomerAccount(null);
-  alert('Đã đăng xuất.');
-}
-
-// Khôi phục phiên đăng nhập khi khách tải lại website.
-supabaseClient.auth.getSession().then(({data,error})=>{
-  if(error){console.warn('Không đọc được phiên đăng nhập:',error);return;}
-  customerSession = data.session;
-  setCustomerAccount(data.session?.user || null);
-});
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-  customerSession = session;
-  setCustomerAccount(session?.user || null);
-});
-\n</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
 <header>
  <div class="logo">⚡ VŨ HIẾU STORE</div>
  <nav>
-  <a href="#home">Trang chủ</a>
-   <a href="#topup">Nạp tiền</a>
-  <a href="#history">Lịch sử</a>
-  <a href="#ranking">TOP NẠP</a>
+  <a href="#home" data-page="home" onclick="showPage('home');return false">Trang chủ</a>
+  <a href="#getkey" data-page="getkey" onclick="showPage('getkey');return false">GET KEY</a>
+  <a href="#topup" data-page="topup" onclick="showPage('topup');return false">Nạp tiền</a>
+  <a href="#history" data-page="history" onclick="showPage('history');return false">Lịch sử</a>
+  <a href="#ranking" data-page="ranking" onclick="showPage('ranking');return false">TOP NẠP</a>
   <a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Hỗ trợ</a>
-<a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Liên hệ</a>
+  <a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Liên hệ</a>
  </nav>
 </header>
 
+<main id="page-home" class="store-page">
 <div class="hero" id="home">
  <button class="btn" onclick="playStoreMusic()">🎵 BẬT NHẠC</button>
 <audio id="publicMusic" src="https://vhxcute-sudo.github.io/van-hieu-store/nu_cuoi_xuan.mp3" loop></audio>
  <h1>VŨ HIẾU STORE</h1>
  <p>THẾ GIỚI KEY & DỊCH VỤ GAME</p>
  <p>Uy tín • Nhanh chóng • Chuyên nghiệp</p>
- <a href="#apps"><button class="btn">KHÁM PHÁ ỨNG DỤNG</button></a>
+ <a href="#getkey" onclick="showPage('getkey');return false"><button class="btn">KHÁM PHÁ ỨNG DỤNG</button></a>
 </div>
 
 <section id="apps">
- <h2 class="heading">ỨNG DỤNG</h2>
+ <h2 class="heading">📱 ỨNG DỤNG</h2>
  <div class="grid" id="parentAppList">
   <p class="note">Chưa có ứng dụng nào.</p>
  </div>
@@ -471,38 +389,40 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   <button class="btn" onclick="closeParentApp()" style="margin-top:16px">QUAY LẠI</button>
  </div>
 </section>
+</main>
 
-<!-- Danh mục sản phẩm cũ đã được ẩn khỏi giao diện khách; giữ vùng dữ liệu để không làm hỏng chức năng Admin. -->
-<div id="productList" style="display:none"></div>
-
-
-<section id="account">
- <h2 class="heading">TÀI KHOẢN KHÁCH HÀNG</h2>
- <div class="panel" id="customerAuthPanel">
-  <div id="customerAuthForms">
-   <h3>ĐĂNG NHẬP</h3>
-   <input id="customerLoginEmail" type="email" autocomplete="email" placeholder="Email">
-   <input id="customerLoginPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu">
-   <button class="btn" onclick="customerLogin()">ĐĂNG NHẬP</button>
-   <hr style="margin:18px 0;border-color:#7133a1">
-   <h3>ĐĂNG KÝ TÀI KHOẢN</h3>
-   <input id="customerRegisterName" autocomplete="name" placeholder="Tên khách hàng">
-   <input id="customerRegisterEmail" type="email" autocomplete="email" placeholder="Email">
-   <input id="customerRegisterPassword" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 6 ký tự)">
-   <input id="customerRegisterPassword2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
-   <button class="btn" onclick="customerRegister()">TẠO TÀI KHOẢN</button>
-   <p class="note">Khách hàng tự đăng ký, không cần Admin duyệt. Email xác nhận (nếu có) phụ thuộc cài đặt Supabase Authentication.</p>
+<main id="page-getkey" class="store-page">
+<section id="products">
+ <h2 class="heading">⚡ DANH MỤC SẢN PHẨM</h2>
+ <div class="grid" id="productList">
+  <div class="card">
+   <div class="icon">🔥</div>
+   <h3>KEY VIP</h3>
+   <p>Key sản phẩm VIP</p>
+   <div class="price">50.000đ</div>
+   <button class="btn" onclick="buy('KEY VIP',50000)">MUA NGAY</button>
   </div>
-  <div id="customerAccountInfo" style="display:none">
-   <h3>Xin chào, <span id="customerDisplayName">khách hàng</span> 👋</h3>
-   <p style="margin-top:10px">Email: <b id="customerDisplayEmail"></b></p>
-   <p class="note">Bạn đã đăng nhập vào VŨ HIẾU STORE.</p>
-   <button class="btn" onclick="customerLogout()">ĐĂNG XUẤT</button>
+  <div class="card">
+   <div class="icon">🎮</div>
+   <h3>GAMING</h3>
+   <p>Sản phẩm game</p>
+   <div class="price">100.000đ</div>
+   <button class="btn" onclick="buy('GAMING',100000)">MUA NGAY</button>
+  </div>
+  <div class="card">
+   <div class="icon">⚡</div>
+   <h3>DỊCH VỤ</h3>
+   <p>Dịch vụ trực tuyến</p>
+   <div class="price">Liên hệ</div>
+   <button class="btn" onclick="alert('Vui lòng liên hệ quản trị viên')">LIÊN HỆ</button>
   </div>
  </div>
 </section>
-\n<section id="topup">
- <h2 class="heading">NẠP TIỀN TÀI KHOẢN</h2>
+</main>
+
+<main id="page-topup" class="store-page">
+<section id="topup">
+ <h2 class="heading">💎 NẠP TIỀN TÀI KHOẢN</h2>
  <div class="panel">
   <p>Số dư: <b id="balance">0đ</b></p>
   <input id="username" placeholder="Tên tài khoản">
@@ -511,16 +431,20 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   <p class="note">Bản thử nghiệm chưa xác nhận chuyển khoản. Không nạp tiền thật vào hệ thống này.</p>
  </div>
 </section>
+</main>
 
+<main id="page-history" class="store-page">
 <section id="history">
- <h2 class="heading">LỊCH SỬ GIAO DỊCH</h2>
+ <h2 class="heading">📜 LỊCH SỬ GIAO DỊCH</h2>
  <div class="panel">
   <div id="historyList">Chưa có giao dịch.</div>
  </div>
 </section>
+</main>
 
+<main id="page-ranking" class="store-page">
 <section id="ranking">
- <h2 class="heading">TOP NẠP</h2>
+ <h2 class="heading">🏆 TOP NẠP</h2>
  <div class="panel">
   <table>
    <thead><tr><th>Hạng</th><th>Tài khoản</th><th>Tổng nạp</th></tr></thead>
@@ -530,6 +454,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   </table>
  </div>
 </section>
+</main>
 
 <section id="admin">
  <h2 class="heading">🔐 QUẢN TRỊ VŨ HIẾU STORE</h2>
@@ -581,6 +506,15 @@ style="width:100%;margin-top:12px;">
 </footer>
 
 <script>
+function showPage(page){
+ const pages=['home','getkey','topup','history','ranking'];
+ pages.forEach(name=>{const el=document.getElementById('page-'+name);if(el)el.classList.toggle('active',name===page);});
+ document.querySelectorAll('nav a[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
+ const admin=document.getElementById('admin');if(admin)admin.style.display=page==='admin'?'block':'none';
+ const footer=document.querySelector('footer');if(footer)footer.style.display=page==='home'?'block':'none';
+ if(page==='admin'){admin.scrollIntoView({behavior:'smooth',block:'start'});}else{window.scrollTo({top:0,behavior:'smooth'});}
+ if(page==='home')history.replaceState(null,'','#home');else history.replaceState(null,'','#'+page);
+}
 const SUPABASE_URL = 'https://lphjklcdelkgkicrnbvk.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_qQiFHP_2RejBi6B2g5JZkA_LyKbhhvq';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -803,7 +737,7 @@ function showParentApps(){
   <div class="card">
    ${app.image?`<img src="${app.image}" alt="${escapeHTML(app.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:12px">`:`<div class="icon">${escapeHTML(app.icon||'📱')}</div>`}
    <h3>${escapeHTML(app.name)}</h3>
-   <span class="app-child-count">${(app.children||[]).length} APP</span>
+   <span class="app-child-count">${(app.children||[]).length} APP CON</span>
    <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM</button>
   </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
  adminList.innerHTML=parentApps.length?parentApps.map(app=>`
@@ -1068,9 +1002,8 @@ function playStoreMusic(){
     alert('Không phát được nhạc, hãy thử lại nhé!');
   });
 }
- if (window.location.hash === '#admin') {
-  document.getElementById('admin').style.display = 'block';
-}
+ const initialPage=(window.location.hash||'#home').slice(1);
+ if(initialPage==='admin'){showPage('admin');}else{showPage(['home','getkey','topup','history','ranking'].includes(initialPage)?initialPage:'home');}
 </script>
 </body>
 </html>
