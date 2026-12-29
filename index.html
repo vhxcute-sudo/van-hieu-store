@@ -460,7 +460,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 </div>
 
 <section id="apps">
- <h2 class="heading">📱 ỨNG DỤNG</h2>
+ <h2 class="heading">ỨNG DỤNG</h2>
  <div class="grid" id="parentAppList">
   <p class="note">Chưa có ứng dụng nào.</p>
  </div>
@@ -477,7 +477,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
 
 <section id="account">
- <h2 class="heading">👤 TÀI KHOẢN KHÁCH HÀNG</h2>
+ <h2 class="heading">TÀI KHOẢN KHÁCH HÀNG</h2>
  <div class="panel" id="customerAuthPanel">
   <div id="customerAuthForms">
    <h3>ĐĂNG NHẬP</h3>
@@ -502,7 +502,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  </div>
 </section>
 \n<section id="topup">
- <h2 class="heading">💎 NẠP TIỀN TÀI KHOẢN</h2>
+ <h2 class="heading">NẠP TIỀN TÀI KHOẢN</h2>
  <div class="panel">
   <p>Số dư: <b id="balance">0đ</b></p>
   <input id="username" placeholder="Tên tài khoản">
@@ -513,14 +513,14 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 </section>
 
 <section id="history">
- <h2 class="heading">📜 LỊCH SỬ GIAO DỊCH</h2>
+ <h2 class="heading">LỊCH SỬ GIAO DỊCH</h2>
  <div class="panel">
   <div id="historyList">Chưa có giao dịch.</div>
  </div>
 </section>
 
 <section id="ranking">
- <h2 class="heading">🏆 TOP NẠP</h2>
+ <h2 class="heading">TOP NẠP</h2>
  <div class="panel">
   <table>
    <thead><tr><th>Hạng</th><th>Tài khoản</th><th>Tổng nạp</th></tr></thead>
@@ -803,7 +803,7 @@ function showParentApps(){
   <div class="card">
    ${app.image?`<img src="${app.image}" alt="${escapeHTML(app.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:12px">`:`<div class="icon">${escapeHTML(app.icon||'📱')}</div>`}
    <h3>${escapeHTML(app.name)}</h3>
-   <span class="app-child-count">${(app.children||[]).length} APP CON</span>
+   <span class="app-child-count">${(app.children||[]).length} APP</span>
    <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM</button>
   </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
  adminList.innerHTML=parentApps.length?parentApps.map(app=>`
