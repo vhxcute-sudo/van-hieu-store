@@ -352,13 +352,12 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 
 /* Danh sách App con gọn: chỉ mở chi tiết khi khách bấm chọn */
 .child-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-.child-app-tile{min-width:0;padding:12px 10px;border:1px solid #342b40;border-radius:14px;background:rgba(8,8,16,.82);display:flex;align-items:center;gap:10px;text-align:left}
+.child-app-tile{min-width:0;width:100%;padding:12px 10px;border:1px solid #342b40;border-radius:14px;background:rgba(8,8,16,.82);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .child-app-tile img,.child-app-tile .child-app-placeholder{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:11px;background:#17131d}
 .child-app-tile .child-app-placeholder{display:grid;place-items:center;font-size:25px}
 .child-app-tile-info{min-width:0;flex:1}
-.child-app-tile h4{font-size:13px;line-height:1.25;color:#fff;overflow-wrap:anywhere;margin:0 0 5px}
+.child-app-tile h4{font-size:13px;line-height:1.25;color:#fff;overflow-wrap:normal;word-break:normal;white-space:normal;margin:0 0 5px}
 .child-app-tile p{font-size:10px;color:#00e89a;margin:0}
-.child-app-open{border:0;border-radius:9px;background:#191522;color:#c9b7df;font-size:19px;width:30px;height:34px;flex:0 0 30px}
 .child-shop-back{margin:14px 0 4px;background:#342044!important}
 @media(min-width:650px){.child-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.child-app-tile{padding:14px}}
 </style>
@@ -1017,11 +1016,10 @@ function openParentApp(encodedId){
  document.getElementById('parentAppChildList').innerHTML=children.length?`<div class="child-app-grid">${children.map(child=>{
   const safe=encodeURIComponent(child.id);
   const count=childPackages(child).length;
-  return `<div class="child-app-tile">
+  return `<button type="button" class="child-app-tile" aria-label="Chọn ${escapeHTML(child.name)}" onclick="openChildShop('${encodeURIComponent(app.id)}','${safe}')">
    ${child.image?`<img src="${child.image}" alt="${escapeHTML(child.name)}">`:`<div class="child-app-placeholder">📲</div>`}
    <div class="child-app-tile-info"><h4>${escapeHTML(child.name)}</h4><p>${count} GÓI</p></div>
-   <button class="child-app-open" aria-label="Mở ${escapeHTML(child.name)}" onclick="openChildShop('${encodeURIComponent(app.id)}','${safe}')">›</button>
-  </div>`;
+  </button>`;
  }).join('')}</div>`:'<p class="note">Chưa có ứng dụng con.</p>';
  document.getElementById('parentAppDetail').style.display='block';
  document.getElementById('parentAppList').style.display='none';
