@@ -362,6 +362,7 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
   <a href="#topup" data-page="topup" onclick="showPage('topup');return false">Nạp tiền</a>
   <a href="#history" data-page="history" onclick="showPage('history');return false">Lịch sử</a>
   <a href="#ranking" data-page="ranking" onclick="showPage('ranking');return false">TOP NẠP</a>
+  <a href="#account" data-page="account" onclick="showPage('account');return false">Tài khoản</a>
   <a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Hỗ trợ</a>
   <a href="https://www.facebook.com/share/19XENDG58H/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Liên hệ</a>
  </nav>
@@ -456,6 +457,35 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 </section>
 </main>
 
+<main id="page-account" class="store-page">
+ <section id="account">
+  <h2 class="heading">👤 TÀI KHOẢN KHÁCH HÀNG</h2>
+  <div class="panel" id="customerAuthPanel">
+   <div id="customerAuthForms">
+    <h3>ĐĂNG KÝ TÀI KHOẢN</h3>
+    <input id="customerName" autocomplete="name" placeholder="Tên hiển thị">
+    <input id="customerEmail" type="email" autocomplete="email" placeholder="Email">
+    <input id="customerPassword" type="password" autocomplete="new-password" placeholder="Mật khẩu (ít nhất 6 ký tự)">
+    <input id="customerPasswordConfirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+    <button class="btn" onclick="customerRegister()">ĐĂNG KÝ</button>
+    <hr style="margin:20px 0;border-color:#7133a1">
+    <h3>ĐĂNG NHẬP</h3>
+    <input id="customerLoginEmail" type="email" autocomplete="email" placeholder="Email">
+    <input id="customerLoginPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu">
+    <button class="btn" onclick="customerLogin()">ĐĂNG NHẬP</button>
+   </div>
+   <div id="customerAccountInfo" style="display:none">
+    <h3>THÔNG TIN TÀI KHOẢN</h3>
+    <p style="margin-top:12px">Tên: <b id="customerProfileName">—</b></p>
+    <p style="margin-top:8px">Email: <b id="customerProfileEmail">—</b></p>
+    <p style="margin-top:8px">Trạng thái: <b id="customerProfileStatus">Đang hoạt động</b></p>
+    <button class="btn" style="margin-top:16px" onclick="customerLogout()">ĐĂNG XUẤT</button>
+   </div>
+   <p class="note">Tài khoản được xác thực và lưu trên Supabase.</p>
+  </div>
+ </section>
+</main>
+
 <section id="admin">
  <h2 class="heading">🔐 QUẢN TRỊ VŨ HIẾU STORE</h2>
  <div class="panel" id="login">
@@ -507,7 +537,7 @@ style="width:100%;margin-top:12px;">
 
 <script>
 function showPage(page){
- const pages=['home','getkey','topup','history','ranking'];
+ const pages=['home','getkey','topup','history','ranking','account'];
  pages.forEach(name=>{const el=document.getElementById('page-'+name);if(el)el.classList.toggle('active',name===page);});
  document.querySelectorAll('nav a[data-page]').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
  const admin=document.getElementById('admin');if(admin)admin.style.display=page==='admin'?'block':'none';
@@ -519,6 +549,84 @@ const SUPABASE_URL = 'https://lphjklcdelkgkicrnbvk.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_qQiFHP_2RejBi6B2g5JZkA_LyKbhhvq';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let adminSession = null;
+let customerSession = null;
+
+function customerAuthMessage(message){ alert(message); }
+
+async function loadCustomerProfile(user){
+  const forms=document.getElementById('customerAuthForms');
+  const info=document.getElementById('customerAccountInfo');
+  if(!user){
+    customerSession=null;
+    if(forms)forms.style.display='block';
+    if(info)info.style.display='none';
+    return;
+  }
+  customerSession=user;
+  try{
+    const {data:profile,error}=await supabaseClient
+      .from('customer_profiles').select('full_name,is_blocked,email').eq('id',user.id).maybeSingle();
+    if(error) throw error;
+    if(profile?.is_blocked){
+      await supabaseClient.auth.signOut();
+      customerSession=null;
+      if(forms)forms.style.display='block';
+      if(info)info.style.display='none';
+      customerAuthMessage('Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Admin.');
+      return;
+    }
+    if(forms)forms.style.display='none';
+    if(info)info.style.display='block';
+    document.getElementById('customerProfileName').textContent=profile?.full_name||user.user_metadata?.full_name||'Chưa cập nhật';
+    document.getElementById('customerProfileEmail').textContent=user.email||profile?.email||'';
+    document.getElementById('customerProfileStatus').textContent='Đang hoạt động';
+  }catch(e){
+    console.error('Không tải được hồ sơ khách hàng:',e);
+    customerAuthMessage('Đăng nhập được nhưng chưa tải được hồ sơ. Kiểm tra bảng customer_profiles và quyền truy cập Supabase.');
+  }
+}
+
+async function customerRegister(){
+  const name=document.getElementById('customerName').value.trim();
+  const email=document.getElementById('customerEmail').value.trim();
+  const password=document.getElementById('customerPassword').value;
+  const confirmPassword=document.getElementById('customerPasswordConfirm').value;
+  if(!name||!email||!password||!confirmPassword){customerAuthMessage('Vui lòng nhập đầy đủ thông tin đăng ký.');return;}
+  if(password.length<6){customerAuthMessage('Mật khẩu cần ít nhất 6 ký tự.');return;}
+  if(password!==confirmPassword){customerAuthMessage('Mật khẩu nhập lại chưa khớp.');return;}
+  const {data,error}=await supabaseClient.auth.signUp({
+    email,password,options:{data:{full_name:name}}
+  });
+  if(error){customerAuthMessage('Đăng ký chưa thành công: '+error.message);return;}
+  if(data.session){
+    await loadCustomerProfile(data.user);
+    customerAuthMessage('Đăng ký thành công! Bạn đã đăng nhập.');
+  }else{
+    customerAuthMessage('Đã tạo tài khoản. Supabase đang yêu cầu xác minh email; hãy xác minh email rồi đăng nhập. Nếu muốn khách đăng nhập ngay sau đăng ký, cần tắt Email Confirm trong Supabase Authentication.');
+  }
+}
+
+async function customerLogin(){
+  const email=document.getElementById('customerLoginEmail').value.trim();
+  const password=document.getElementById('customerLoginPassword').value;
+  if(!email||!password){customerAuthMessage('Nhập email và mật khẩu trước nhé.');return;}
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){customerAuthMessage('Đăng nhập chưa thành công: '+error.message);return;}
+  await loadCustomerProfile(data.user);
+}
+
+async function customerLogout(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){customerAuthMessage('Đăng xuất chưa thành công: '+error.message);return;}
+  await loadCustomerProfile(null);
+  customerAuthMessage('Đã đăng xuất tài khoản.');
+}
+
+async function restoreCustomerSession(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){console.warn('Không khôi phục được phiên khách hàng:',error);return;}
+  if(data.session) await loadCustomerProfile(data.session.user);
+}
 
 async function loadParentAppsFromCloud(){
   try{
@@ -995,6 +1103,7 @@ showProducts();
 showProducts();
 showParentApps();
 loadParentAppsFromCloud();
+restoreCustomerSession();
 
 function playStoreMusic(){
   const audio = document.getElementById('publicMusic');
@@ -1003,7 +1112,7 @@ function playStoreMusic(){
   });
 }
  const initialPage=(window.location.hash||'#home').slice(1);
- if(initialPage==='admin'){showPage('admin');}else{showPage(['home','getkey','topup','history','ranking'].includes(initialPage)?initialPage:'home');}
+ if(initialPage==='admin'){showPage('admin');}else{showPage(['home','getkey','topup','history','ranking','account'].includes(initialPage)?initialPage:'home');}
 </script>
 </body>
 </html>
