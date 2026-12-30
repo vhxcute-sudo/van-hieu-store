@@ -379,7 +379,7 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 </div>
 
 <section id="apps">
- <h2 class="heading">📱 ỨNG DỤNG</h2>
+ <h2 class="heading">ỨNG DỤNG</h2>
  <div class="grid" id="parentAppList">
   <p class="note">Chưa có ứng dụng nào.</p>
  </div>
@@ -423,7 +423,7 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 
 <main id="page-topup" class="store-page">
 <section id="topup">
- <h2 class="heading">💎 NẠP TIỀN TÀI KHOẢN</h2>
+ <h2 class="heading">NẠP TIỀN TÀI KHOẢN</h2>
  <div class="panel">
   <p>Số dư: <b id="balance">0đ</b></p>
   <input id="username" placeholder="Tên tài khoản">
@@ -436,7 +436,7 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 
 <main id="page-history" class="store-page">
 <section id="history">
- <h2 class="heading">📜 LỊCH SỬ GIAO DỊCH</h2>
+ <h2 class="heading">LỊCH SỬ GIAO DỊCH</h2>
  <div class="panel">
   <div id="historyList">Chưa có giao dịch.</div>
  </div>
@@ -459,7 +459,7 @@ nav a.active{color:#e3b5ff;text-shadow:0 0 12px #bd65ff;font-weight:bold}
 
 <main id="page-account" class="store-page">
  <section id="account">
-  <h2 class="heading">👤 TÀI KHOẢN KHÁCH HÀNG</h2>
+  <h2 class="heading">TÀI KHOẢN KHÁCH HÀNG</h2>
   <div class="panel" id="customerAuthPanel">
    <div id="customerAuthForms">
     <h3>ĐĂNG KÝ TÀI KHOẢN</h3>
@@ -529,11 +529,7 @@ style="width:100%;margin-top:12px;">
  </div>
 </section>
 
-<footer>
- <h3>⚡ VŨ HIẾU STORE ⚡</h3>
- <p>© 2026 VŨ HIẾU STORE</p>
- <p>👑 Quản trị bởi Admin Vũ Hiếu</p>
-</footer>
+
 
 <script>
 function showPage(page){
@@ -845,7 +841,7 @@ function showParentApps(){
   <div class="card">
    ${app.image?`<img src="${app.image}" alt="${escapeHTML(app.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:12px">`:`<div class="icon">${escapeHTML(app.icon||'📱')}</div>`}
    <h3>${escapeHTML(app.name)}</h3>
-   <span class="app-child-count">${(app.children||[]).length} APP CON</span>
+   <span class="app-child-count">${(app.children||[]).length} APP</span>
    <button class="btn" onclick="openParentApp('${encodeURIComponent(app.id)}')">XEM</button>
   </div>`).join(''):'<p class="note">Chưa có ứng dụng nào.</p>';
  adminList.innerHTML=parentApps.length?parentApps.map(app=>`
